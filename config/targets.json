@@ -1,0 +1,20 @@
+[
+  {
+    "name": "Localhost Demo",
+    "target": "127.0.0.1",
+    "description": "Local test environment for safe scanning demonstration",
+    "authorized": true
+  },
+  {
+    "name": "Example Domain (IANA RFC 2606)",
+    "target": "example.com",
+    "description": "Reserved documentation domain for testing",
+    "authorized": true
+  },
+  {
+    "name": "Scanme Nmap Public Test",
+    "target": "scanme.nmap.org",
+    "description": "Service provided by Nmap team for testing authorized basic scanners",
+    "authorized": true
+  }
+]

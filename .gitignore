@@ -1,0 +1,16 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# PyInstaller output (build it yourself with: pyinstaller CyberTool.spec)
+build/
+dist/
+*.exe
+
+# Scan results stay on your machine
+reports/scans/
+
+# Streamlit secrets
+.streamlit/secrets.toml

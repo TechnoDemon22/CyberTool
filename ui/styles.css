@@ -1,0 +1,204 @@
+/* CyberTool Modern Dark Cybersecurity Theme */
+
+:root {
+    --bg-dark: #0b0f19;
+    --card-bg: #111827;
+    --card-border: #1f2937;
+    --accent-cyan: #06b6d4;
+    --accent-blue: #3b82f6;
+    --text-primary: #f9fafb;
+    --text-secondary: #9ca3af;
+}
+
+/* Overall page background polish */
+.stApp {
+    background-color: #0b0f19;
+    color: #f9fafb;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+/* Sidebar styling */
+[data-testid="stSidebar"] {
+    background-color: #0d1322;
+    border-right: 1px solid #1f2937;
+}
+
+/* Metric Cards */
+[data-testid="stMetricValue"] {
+    font-size: 2rem !important;
+    font-weight: 700 !important;
+    color: #06b6d4 !important;
+}
+
+[data-testid="stMetricLabel"] {
+    font-size: 0.85rem !important;
+    font-weight: 600 !important;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #9ca3af !important;
+}
+
+/* Custom Card Container */
+.cyber-card {
+    background: linear-gradient(145deg, #111827, #131d31);
+    border: 1px solid #1e293b;
+    border-radius: 12px;
+    padding: 1.25rem;
+    margin-bottom: 1rem;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.4), 0 2px 4px -1px rgba(0, 0, 0, 0.2);
+    transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.cyber-card:hover {
+    border-color: #06b6d4;
+}
+
+/* Cyber Header */
+.cyber-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding-bottom: 12px;
+    border-bottom: 2px solid #1f2937;
+    margin-bottom: 20px;
+}
+
+.cyber-title {
+    font-size: 1.8rem;
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    background: linear-gradient(135deg, #38bdf8 0%, #3b82f6 50%, #818cf8 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+/* Severity Badges */
+.badge-critical {
+    display: inline-block;
+    padding: 3px 10px;
+    background: rgba(239, 68, 68, 0.15);
+    color: #f87171;
+    border: 1px solid #ef4444;
+    border-radius: 9999px;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+.badge-high {
+    display: inline-block;
+    padding: 3px 10px;
+    background: rgba(249, 115, 22, 0.15);
+    color: #fb923c;
+    border: 1px solid #f97316;
+    border-radius: 9999px;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+.badge-medium {
+    display: inline-block;
+    padding: 3px 10px;
+    background: rgba(234, 179, 8, 0.15);
+    color: #facc15;
+    border: 1px solid #eab308;
+    border-radius: 9999px;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+.badge-low {
+    display: inline-block;
+    padding: 3px 10px;
+    background: rgba(59, 130, 246, 0.15);
+    color: #60a5fa;
+    border: 1px solid #3b82f6;
+    border-radius: 9999px;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+.badge-info {
+    display: inline-block;
+    padding: 3px 10px;
+    background: rgba(100, 116, 139, 0.15);
+    color: #94a3b8;
+    border: 1px solid #64748b;
+    border-radius: 9999px;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+/* Streamlit Button Tweaks */
+.stButton>button {
+    background: linear-gradient(135deg, #0284c7 0%, #2563eb 100%);
+    color: #ffffff;
+    font-weight: 600;
+    border: none;
+    border-radius: 8px;
+    padding: 0.6rem 1.5rem;
+    transition: all 0.2s ease;
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+}
+
+.stButton>button:hover {
+    background: linear-gradient(135deg, #0369a1 0%, #1d4ed8 100%);
+    box-shadow: 0 6px 16px rgba(37, 99, 235, 0.5);
+    transform: translateY(-1px);
+}
+
+/* Tabs styling */
+.stTabs [data-baseweb="tab-list"] {
+    gap: 8px;
+    background-color: #0e1526;
+    padding: 6px;
+    border-radius: 10px;
+    border: 1px solid #1f2937;
+}
+
+.stTabs [data-baseweb="tab"] {
+    height: 42px;
+    border-radius: 6px;
+    color: #94a3b8;
+    font-weight: 600;
+}
+
+.stTabs [aria-selected="true"] {
+    background-color: #1e293b !important;
+    color: #38bdf8 !important;
+}
+
+/* Custom Table View */
+.cyber-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 10px 0;
+    font-size: 14px;
+}
+.cyber-table th {
+    background-color: #172033;
+    color: #94a3b8;
+    text-transform: uppercase;
+    font-size: 12px;
+    padding: 10px 14px;
+    border-bottom: 1px solid #27354d;
+}
+.cyber-table td {
+    padding: 10px 14px;
+    border-bottom: 1px solid #1e293b;
+}
+
+/* Disclaimer Box */
+.ethical-banner {
+    background: rgba(239, 68, 68, 0.08);
+    border-left: 4px solid #ef4444;
+    padding: 12px 16px;
+    border-radius: 4px;
+    font-size: 13px;
+    color: #fca5a5;
+    margin-bottom: 20px;
+}
