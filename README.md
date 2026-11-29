@@ -2,6 +2,8 @@
 
 A modular, extensible, and defensive cybersecurity auditing framework built for security researchers, system administrators, and DevSecOps teams. It provides comprehensive passive and active reconnaissance, HTTP defense header auditing, SSL/TLS certificate intelligence, port/service scanning, and executive reporting via an interactive dark-themed Streamlit dashboard.
 
+![CyberTool auditing a deliberately misconfigured local test server](docs/dashboard.png)
+
 ---
 
 ## 📋 Features
@@ -10,7 +12,7 @@ A modular, extensible, and defensive cybersecurity auditing framework built for 
 - **DNS Record Enumeration**: Queries `A`, `AAAA`, `MX`, `NS`, `TXT`, `SOA`, `CNAME`.
 - **Email Security Auditing**: Analyzes `SPF` records and `DMARC` policies (`v=DMARC1`) to detect email spoofing vulnerabilities.
 - **WHOIS & RDAP**: Domain registration dates, registrar, expiration, and status with resilient ICANN/RDAP REST fallback.
-- **SSL/TLS Certificate Intelligence**: Extracts certificate validity, issuer, subject, expiration countdown, active TLS protocol version, and cipher suites.
+- **SSL/TLS Certificate Intelligence**: Extracts certificate validity, issuer, subject, expiration countdown, active TLS protocol version, and cipher suites. Flags expired, self-signed and otherwise untrusted certificates the way a browser would.
 - **Passive & Active Subdomain Discovery**:
   - Passive discovery via Certificate Transparency logs (crt.sh API).
   - Multi-threaded DNS resolution of common subdomain prefixes.
@@ -73,12 +75,13 @@ Cybertool/
 │   └── targets.json           # Sample authorized target presets
 │
 ├── reports/
-│   ├── scans/                 # Saved HTML and JSON reports
+│   ├── scans/                 # Saved HTML and JSON reports (created on first run, kept out of git)
 │   └── templates/
 │       └── scan_report.html   # Jinja2 executive audit report template
 │
 ├── antigravity_integration.py # CLI batch scanning & scheduling integration
 ├── requirements.txt           # Python dependencies
+├── LICENSE                    # MIT License
 └── README.md                  # Documentation and ethical guidelines
 ```
 
@@ -94,26 +97,31 @@ Cybertool/
 
 ## 🖥️ Running CyberTool
 
-You have three convenient ways to launch CyberTool:
+Install the dependencies once:
+```bash
+pip install -r requirements.txt
+```
 
-### Option 1: Direct Double-Click Executable (Recommended)
-Double-click:
+### Option 1: Terminal Command
+```bash
+streamlit run ui/app.py
 ```
-CyberTool.exe
-```
-This native executable will automatically initialize the environment, start the Streamlit service on `http://localhost:8501`, and launch your default web browser directly to the dashboard.
+Then open `http://localhost:8501` in your browser.
 
 ### Option 2: Windows Batch Launcher
 Double-click:
 ```
 Launch_CyberTool.bat
 ```
+It starts the dashboard and opens your browser at `http://localhost:8501`.
 
-### Option 3: Terminal Command
+### Option 3: CyberTool.exe Launcher
+Build a double-click launcher with PyInstaller:
 ```bash
-streamlit run ui/app.py
+pip install pyinstaller
+pyinstaller CyberTool.spec
 ```
-Then open `http://localhost:8501` in your browser.
+Move `dist/CyberTool.exe` into the project folder, next to `ui/`. It runs the dashboard with the Python installed on your PC, so the dependencies above still need to be installed.
 
 ### How to Scan:
 1. Select a preset target or enter a custom target domain/IP in the sidebar.
@@ -138,9 +146,9 @@ Run headless audits from the command line:
   python antigravity_integration.py --batch
   ```
 
-- **Run scheduled monitoring simulation:**
+- **Re-audit every target on a schedule** (every 24 hours by default; Ctrl+C stops it):
   ```bash
-  python antigravity_integration.py --schedule
+  python antigravity_integration.py --schedule --interval 24
   ```
 
 ---
@@ -152,3 +160,9 @@ Run headless audits from the command line:
 > Unauthorized scanning, probing, or attacking computer systems without prior explicit permission from the owner is illegal under the Computer Fraud and Abuse Act (CFAA), the UK Computer Misuse Act, and relevant international cyber legislation.
 >
 > CyberTool is engineered strictly for **defensive assessment**, asset inventory, vulnerability auditing, and security posture improvement on systems you own or have explicit authorization to assess.
+
+---
+
+## 📄 License
+
+MIT, see [LICENSE](LICENSE).
