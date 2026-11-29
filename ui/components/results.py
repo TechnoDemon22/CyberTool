@@ -8,8 +8,15 @@ Results view component for CyberTool Streamlit dashboard:
 - Subdomain discovery overview
 """
 
+import html
+
 import streamlit as st
 import pandas as pd
+
+
+def esc(value) -> str:
+    """Escapes text for the HTML blocks below: much of it comes from the scanned server."""
+    return html.escape(str(value if value is not None else ""))
 
 
 def render_results(scan_data: dict):
@@ -43,12 +50,12 @@ def render_results(scan_data: dict):
         <div class="cyber-card" style="display: flex; justify-content: space-between; align-items: center; border-left: 5px solid {score_color};">
             <div>
                 <div style="font-size: 13px; text-transform: uppercase; color: #94a3b8; letter-spacing: 0.05em;">Security Posture Assessment</div>
-                <div style="font-size: 24px; font-weight: 800; color: #fff; margin: 4px 0;">{target}</div>
-                <div style="font-size: 13px; color: #cbd5e1;">Resolved IP: <code style="color: #38bdf8;">{scanner.get('ports', {}).get('resolved_ip') or 'N/A'}</code> | Audit Timestamp: {scan_data.get('timestamp')}</div>
+                <div style="font-size: 24px; font-weight: 800; color: #fff; margin: 4px 0;">{esc(target)}</div>
+                <div style="font-size: 13px; color: #cbd5e1;">Resolved IP: <code style="color: #38bdf8;">{esc(scanner.get('ports', {}).get('resolved_ip') or 'N/A')}</code> | Audit Timestamp: {esc(scan_data.get('timestamp'))}</div>
             </div>
             <div style="text-align: right;">
                 <div style="font-size: 12px; color: #94a3b8; text-transform: uppercase;">Overall Grade</div>
-                <div style="font-size: 32px; font-weight: 900; color: {score_color};">{grade}</div>
+                <div style="font-size: 32px; font-weight: 900; color: {score_color};">{esc(grade)}</div>
             </div>
         </div>
         """,
@@ -90,20 +97,21 @@ def render_results(scan_data: dict):
             filtered_findings = findings if selected_sev == "All" else [f for f in findings if f.get("severity") == selected_sev]
 
             for item in filtered_findings:
-                sev = item.get("severity", "Low")
-                badge_class = f"badge-{sev.lower()}"
+                sev = str(item.get("severity", "Low"))
+                known = ("critical", "high", "medium", "low", "informational")
+                badge_class = f"badge-{sev.lower()}" if sev.lower() in known else "badge-low"
                 
                 with st.container():
                     st.markdown(
                         f"""
                         <div class="cyber-card">
                             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
-                                <span style="font-weight: 700; font-size: 16px; color: #f8fafc;">{item.get('title')}</span>
-                                <span class="{badge_class}">{sev}</span>
+                                <span style="font-weight: 700; font-size: 16px; color: #f8fafc;">{esc(item.get('title'))}</span>
+                                <span class="{badge_class}">{esc(sev)}</span>
                             </div>
-                            <div style="font-size: 14px; color: #94a3b8; margin-bottom: 12px;">{item.get('description')}</div>
+                            <div style="font-size: 14px; color: #94a3b8; margin-bottom: 12px;">{esc(item.get('description'))}</div>
                             <div style="background: rgba(6, 182, 212, 0.08); border-left: 3px solid #06b6d4; padding: 10px 14px; border-radius: 4px; font-size: 13px; color: #e2e8f0;">
-                                <strong>💡 Recommended Remediation:</strong> {item.get('remediation')}
+                                <strong>💡 Recommended Remediation:</strong> {esc(item.get('remediation'))}
                             </div>
                         </div>
                         """,

@@ -9,6 +9,7 @@ Security Posture & Vulnerability Audit Scanner for CyberTool:
 
 import socket
 import ssl
+import urllib.error
 import urllib.request
 import urllib.parse
 import http.client
@@ -58,6 +59,7 @@ def audit_http_headers(target: str, timeout: float = 5.0) -> dict:
         "is_https": False,
         "https_enforced": False,
         "response_headers": {},
+        "set_cookies": [],
         "missing_headers": [],
         "present_headers": [],
         "info_disclosure": [],
@@ -89,6 +91,8 @@ def audit_http_headers(target: str, timeout: float = 5.0) -> dict:
             audit_result["status_code"] = resp.status
             audit_result["final_url"] = resp.geturl()
             audit_result["response_headers"] = dict(resp.headers)
+            # dict() keeps one copy of each header, so read every Set-Cookie separately
+            audit_result["set_cookies"] = resp.headers.get_all("Set-Cookie") or []
             response = resp
     except Exception as e_https:
         # Fallback to HTTP
@@ -98,6 +102,7 @@ def audit_http_headers(target: str, timeout: float = 5.0) -> dict:
                 audit_result["status_code"] = resp.status
                 audit_result["final_url"] = resp.geturl()
                 audit_result["response_headers"] = dict(resp.headers)
+                audit_result["set_cookies"] = resp.headers.get_all("Set-Cookie") or []
                 audit_result["is_https"] = resp.geturl().startswith("https://")
                 response = resp
         except Exception as e_http:
@@ -109,7 +114,9 @@ def audit_http_headers(target: str, timeout: float = 5.0) -> dict:
             })
             return audit_result
 
-    # 2. Check if HTTP redirects to HTTPS
+    # 2. Check if HTTP redirects to HTTPS. This only matters when port 80 answers:
+    #    an HTTPS-only server with port 80 closed serves nothing in plaintext.
+    http_answers = False
     try:
         class NoRedirectHandler(urllib.request.HTTPRedirectHandler):
             def redirect_request(self, req, fp, code, msg, headers, newurl):
@@ -118,16 +125,18 @@ def audit_http_headers(target: str, timeout: float = 5.0) -> dict:
         opener = urllib.request.build_opener(NoRedirectHandler)
         req_redirect = urllib.request.Request(http_url, headers=req_headers)
         try:
-            resp_redirect = opener.open(req_redirect, timeout=timeout)
+            with opener.open(req_redirect, timeout=timeout):
+                http_answers = True  # plain HTTP served a page without redirecting
         except urllib.error.HTTPError as e:
+            http_answers = True
             if e.code in (301, 302, 307, 308):
                 location = e.headers.get("Location", "")
                 if location.startswith("https://"):
                     audit_result["https_enforced"] = True
     except Exception:
-        pass
+        pass  # port 80 closed or unreachable
 
-    if not audit_result["https_enforced"] and audit_result["is_https"]:
+    if http_answers and not audit_result["https_enforced"] and audit_result["is_https"]:
         audit_result["findings"].append({
             "title": "Plaintext HTTP Not Automatically Redirected to HTTPS",
             "severity": "Medium",
@@ -173,24 +182,24 @@ def audit_http_headers(target: str, timeout: float = 5.0) -> dict:
                 "remediation": f"Disable or mask the '{orig_name}' header in your server/framework configuration to prevent reconnaissance."
             })
 
-    # 5. Check Cookies for Secure, HttpOnly, SameSite flags
-    cookie_headers = [v for k, v in audit_result["response_headers"].items() if k.lower() == "set-cookie"]
-    for c in cookie_headers:
-        c_lower = c.lower()
+    # 5. Check every cookie for Secure, HttpOnly and SameSite. Read the attributes
+    #    after the first ';' so a value like "pref=secure_mode" doesn't count as Secure.
+    for c in audit_result["set_cookies"]:
         cookie_name = c.split("=")[0].strip()
+        attributes = {part.split("=")[0].strip().lower() for part in c.split(";")[1:]}
         issues = []
-        if "secure" not in c_lower and audit_result["is_https"]:
+        if "secure" not in attributes and audit_result["is_https"]:
             issues.append("Missing 'Secure' flag")
-        if "httponly" not in c_lower:
+        if "httponly" not in attributes:
             issues.append("Missing 'HttpOnly' flag")
-        if "samesite" not in c_lower:
+        if "samesite" not in attributes:
             issues.append("Missing 'SameSite' attribute")
 
         if issues:
             audit_result["cookie_issues"].append({"cookie": cookie_name, "issues": issues})
             audit_result["findings"].append({
                 "title": f"Insecure Cookie Flags: {cookie_name}",
-                "severity": "Medium" if "httponly" in [i.lower() for i in issues] else "Low",
+                "severity": "Medium" if any("httponly" in i.lower() for i in issues) else "Low",
                 "description": f"Cookie '{cookie_name}' lacks essential defense flags: {', '.join(issues)}.",
                 "remediation": "Ensure all sensitive session cookies have 'Secure', 'HttpOnly', and 'SameSite=Lax/Strict' attributes."
             })

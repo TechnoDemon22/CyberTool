@@ -5,7 +5,7 @@ Designed for background workers, scheduled audits, and CI/CD pipelines.
 Usage:
     python antigravity_integration.py --batch
     python antigravity_integration.py --target example.com
-    python antigravity_integration.py --schedule
+    python antigravity_integration.py --schedule [--interval HOURS]
 """
 
 import sys
@@ -18,7 +18,7 @@ import json
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from core.utils import logger, clean_target, validate_target, get_timestamp
-from core.recon import dns_lookup, whois_lookup, get_ssl_cert_info, find_subdomains, get_ip_info
+from core.recon import dns_lookup, whois_lookup, get_ssl_cert_info, find_subdomains, get_ip_info, ssl_findings
 from core.scanner import audit_http_headers, detect_technologies, port_scan, calculate_security_score
 from core.reporter import generate_html_report, export_json_report
 
@@ -34,13 +34,7 @@ def run_target_audit(target: str, timeout: float = 3.0, threads: int = 20) -> di
 
     # 2. SSL
     ssl_data = get_ssl_cert_info(target)
-    if ssl_data.get("is_expired"):
-        findings.append({
-            "title": "Expired SSL/TLS Certificate",
-            "severity": "Critical",
-            "description": f"Certificate expired on {ssl_data.get('valid_to')}",
-            "remediation": "Renew and replace SSL certificate."
-        })
+    findings.extend(ssl_findings(target, ssl_data))
 
     # 3. Subdomains
     sub_data = find_subdomains(target, max_threads=threads)
@@ -136,7 +130,8 @@ def main():
     parser = argparse.ArgumentParser(description="CyberTool Automated Security Recon & Audit")
     parser.add_argument("--batch", action="store_true", help="Execute batch scan across targets.json")
     parser.add_argument("--target", type=str, help="Execute single automated audit against specific target")
-    parser.add_argument("--schedule", action="store_true", help="Demonstrate recurring scheduled monitor")
+    parser.add_argument("--schedule", action="store_true", help="Audit targets.json now, then again every --interval hours")
+    parser.add_argument("--interval", type=float, default=24.0, help="Hours between scheduled runs (default: 24)")
 
     args = parser.parse_args()
 
@@ -150,9 +145,13 @@ def main():
         else:
             print(f"Error: {msg}")
     elif args.schedule:
-        print("🕒 Running CyberTool scheduled monitor (interval simulation)...")
-        print("Auditing configured targets now and then every 24 hours:")
-        run_batch_audit()
+        print(f"🕒 Auditing configured targets now and every {args.interval:g} hours. Press Ctrl+C to stop.")
+        try:
+            while True:
+                run_batch_audit()
+                time.sleep(args.interval * 3600)
+        except KeyboardInterrupt:
+            print("Scheduled monitor stopped.")
     else:
         parser.print_help()
 

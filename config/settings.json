@@ -2,7 +2,7 @@
   "scan_defaults": {
     "timeout": 5,
     "max_threads": 20,
-    "user_agent": "CyberTool-Auditor/1.0 (Defensive Security Scanner; +https://example.com/bot)",
+    "user_agent": "CyberTool-Auditor/1.0 (Defensive Security Scanner; +https://github.com/TechnoDemon22/CyberTool)",
     "rate_limit_delay": 0.2
   },
   "recon": {

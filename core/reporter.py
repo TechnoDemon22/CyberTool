@@ -6,10 +6,11 @@ Reporting Module for CyberTool:
 """
 
 import os
+import html
 import json
 import re
 from datetime import datetime
-from jinja2 import Environment, FileSystemLoader
+from jinja2 import Environment, FileSystemLoader, select_autoescape
 from core.utils import logger, get_timestamp
 
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -37,7 +38,9 @@ def generate_html_report(scan_data: dict, save_to_disk: bool = True) -> tuple[st
     filepath = os.path.join(OUTPUT_DIR, filename)
 
     try:
-        env = Environment(loader=FileSystemLoader(TEMPLATES_DIR))
+        # Autoescape: the report shows data the scanned server controls (headers,
+        # banners, DNS records), which must never run as HTML in the reader's browser.
+        env = Environment(loader=FileSystemLoader(TEMPLATES_DIR), autoescape=select_autoescape(["html", "xml"]))
         template = env.get_template("scan_report.html")
         rendered_html = template.render(
             target=target,
@@ -58,7 +61,11 @@ def generate_html_report(scan_data: dict, save_to_disk: bool = True) -> tuple[st
     except Exception as e:
         logger.error(f"Error generating HTML report: {e}")
         # Fallback minimal HTML
-        fallback_html = f"<html><body><h1>Scan for {target}</h1><p>Error rendering full report: {e}</p><pre>{json.dumps(scan_data, indent=2)}</pre></body></html>"
+        fallback_html = (
+            f"<html><body><h1>Scan for {html.escape(str(target))}</h1>"
+            f"<p>Error rendering full report: {html.escape(str(e))}</p>"
+            f"<pre>{html.escape(json.dumps(scan_data, indent=2, default=str))}</pre></body></html>"
+        )
         return fallback_html, ""
 
 

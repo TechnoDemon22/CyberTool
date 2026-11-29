@@ -14,7 +14,7 @@ if PROJECT_ROOT not in sys.path:
     sys.path.insert(0, PROJECT_ROOT)
 
 from core.utils import validate_target, clean_target, get_timestamp, logger
-from core.recon import dns_lookup, whois_lookup, get_ssl_cert_info, find_subdomains, get_ip_info
+from core.recon import dns_lookup, whois_lookup, get_ssl_cert_info, find_subdomains, get_ip_info, ssl_findings
 from core.scanner import audit_http_headers, detect_technologies, port_scan, calculate_security_score
 from ui.components.sidebar import render_sidebar
 from ui.components.results import render_results
@@ -64,25 +64,15 @@ def execute_audit_pipeline(target: str, config: dict) -> dict:
     if is_recon or is_web:
         progress_bar.progress(45, text=f"🔐 Analyzing SSL/TLS certificate & cipher suites...")
         recon_data["ssl"] = get_ssl_cert_info(target)
-        if recon_data["ssl"].get("is_expired"):
-            findings.append({
-                "title": "Expired SSL/TLS Certificate",
-                "severity": "Critical",
-                "description": f"The certificate for {target} expired on {recon_data['ssl'].get('valid_to')}.",
-                "remediation": "Renew and replace the SSL/TLS certificate immediately."
-            })
-        elif recon_data["ssl"].get("days_remaining") is not None and recon_data["ssl"].get("days_remaining") <= 14:
-            findings.append({
-                "title": f"SSL/TLS Certificate Expiring Soon ({recon_data['ssl'].get('days_remaining')} Days)",
-                "severity": "Medium",
-                "description": "Certificate will expire in fewer than 14 days, risking service disruption.",
-                "remediation": "Renew the certificate before expiration."
-            })
+        findings.extend(ssl_findings(target, recon_data["ssl"]))
 
     # Step 3: Subdomain Discovery
     if is_recon:
         progress_bar.progress(60, text=f"🔎 Enumerating subdomains via CRT.sh & DNS...")
-        recon_data["subdomains"] = find_subdomains(target, max_threads=threads)
+        recon_data["subdomains"] = find_subdomains(
+            target, max_threads=threads,
+            use_crtsh=config.get("enable_crtsh", True),
+            use_wordlist=config.get("enable_sub_brute", True))
 
     # Step 4: Web Posture & Headers
     if is_web:
